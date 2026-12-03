@@ -3,7 +3,7 @@ name = "atomate2.dielectric"
 description = "atomate2's DielectricMaker: one VASP density-functional perturbation theory (LEPSILON, IBRION = 8) calculation of the dielectric, Born effective charge and piezoelectric response of an insulator, with atomate2's input sets and custodian error handling"
 declaration_uri = "https://raw.githubusercontent.com/httk/workflows-vasp-atomate2/refs/tags/wf-decl-v0.1.0/atomate2-dielectric/declaration.json"
 declaration_file = "declaration.json"
-requires = ["httk-workflow>=2.1.1", "atomate2>=0.1.5"]
+requires = ["httk-workflow>=2.1.5", "atomate2>=0.1.5"]
 settings = ["atomate2.symprec"]
 
 [workflow.runner]
