@@ -156,12 +156,25 @@ runs by label.
 
 ```console
 httk plugin install 'git+https://github.com/httk/workflows-vasp-atomate2'
-httk job new --install atomate2.double-relax --input structure=Si.cif
+httk job new atomate2.full-characterization --install --input-from structure Si.cif --tag silicon
 httk run
-httk collect
+httk postprocess latex silicon
 ```
 
-This makes the workflows known machine-wide. To install them into a workspace
+The last command prints the files the [`latex`](#postprocessing) report wrote,
+among them `report.pdf` when `latexmk` is on the PATH. To browse the results,
+collect them with the report into a store (*httk-store*) and serve it
+(*httk-serve*):
+
+```console
+httk collect --postprocess latex --into results.sqlite --id-base mydb
+httk serve results.sqlite --run silicon
+```
+
+`serve` prints a `Run silicon--…: <url>` line; the whole store, with the job's
+inputs and the report's files, is browsable from that URL.
+
+`plugin install` makes the workflows known machine-wide. To install them into a workspace
 instead:
 
 ```console
@@ -386,7 +399,9 @@ lack is skipped with a line saying so. A script exits 1, with a message, when
 the flow output is missing or unreadable. The jobflow child jobs, which a
 command without job selectors also visits, exit 0 silently without output.
 
-The scripts declare their `outputs`, so the files are collectable with `httk collect WS --postprocess NAME --into STORE`.
+The scripts declare their `outputs`, which `httk postprocess` lists when it
+finishes and `httk collect --postprocess NAME --into STORE --id-base BASE`
+stores (see [Install and launch](#install-and-launch)).
 
 | Package | `report` | `plots` |
 | --- | --- | --- |
