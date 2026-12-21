@@ -228,15 +228,16 @@ def _check_postprocess(workspace: Workspace, job_id: str, children: dict, succee
         for name in ("data/jobflow/jobflow-outputs.json", "run/jobflow-outputs.json"):
             source = children["elastic"][0] / name
             source.rename(source.with_suffix(".hidden"))
+        # A fresh output root: a failed rerun over earlier outputs would restore them, by design.
+        broken_root = workspace.root.parent / "broken-elastic"
         for script in ("report", "plots"):
-            result = run_postprocess_script(package, script, _record(workspace, job_id))
+            result = run_postprocess_script(package, script, _record(workspace, job_id), output_root=broken_root)
             assert result.returncode == 1 and "elastic report" in result.stderr, script
             assert (result.output_dir / "relax" / "report.json").is_file(), script
         broken = json.loads((result.output_dir.parent / "report" / "report.json").read_text(encoding="utf-8"))
         assert broken["failed_analyses"] == ["elastic report"]
-        # The LaTeX report is still written, with a note in place of the elastic section; the run reused above's
-        # output directory, so no stale elastic analysis or figure may survive.
-        result = run_postprocess_script(package, "latex", _record(workspace, job_id))
+        # The LaTeX report is still written, with a note in place of the elastic section.
+        result = run_postprocess_script(package, "latex", _record(workspace, job_id), output_root=broken_root)
         assert result.returncode == 1, result.stdout + result.stderr
         tex = _check_latex(result, succeeded - {"elastic"}, report, latexmk)
         assert "\\textbf{Elastic properties:} not reported" in tex

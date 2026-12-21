@@ -216,7 +216,8 @@ def test_package_runs_and_collects(tmp_path: Path, directory: str, test_profile:
     else:
         assert report["relaxed"]["space_group_number"] == report["initial"]["space_group_number"] == 227
         assert report["initial_source"] == "job input"
-        output = _postprocess(directory, item.record, "report")
+        record = item.record
+        output = Path(record.workspace_root, "postprocess", *record.placement.parts, record.job_key, "report")
         relaxed = Structure.from_file(output / "relaxed.POSCAR")
         assert relaxed.volume == pytest.approx(report["relaxed"]["volume_angstrom3"])
         assert relaxed.matches(Structure.from_file(output / "relaxed.cif"))
