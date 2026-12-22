@@ -218,14 +218,15 @@ def test_phonon_hook_converts_to_the_phonon_cell(tmp_path: Path, phonon_document
     assert zero_point == thermodynamics["helmholtz_free_energies"][0]
 
     # Unit consistency: the zero-point energy is half of h nu summed over the modes, here integrated over
-    # the stored DOS. phonopy computes both on the same q-mesh (observed agreement 3e-10); 1e-3 leaves
-    # room for the trapezoid rule on the DOS grid.
+    # the stored DOS. Both come from the same q-mesh, but atomate2 0.1.8 sums the thermodynamics over the
+    # mesh modes while the DOS uses the tetrahedron method (atomate2 0.1.5 integrated the DOS itself and
+    # agreed to 3e-10); the two agree to 2e-3 here. 1e-2 still catches any unit error, a whole factor.
     dos = _value(outputs["phonon_density_of_states"])
     assert isinstance(dos, dict)
     nu, density = np.array(dos["frequencies"]), np.array(dos["density"])
     positive = nu > 0
     integral = 0.5 * _PLANCK_EV_PER_THZ * np.trapezoid(density[positive] * nu[positive], nu[positive])
-    assert integral == pytest.approx(zero_point, rel=1e-3)
+    assert integral == pytest.approx(zero_point, rel=1e-2)
     assert np.trapezoid(density, nu) == pytest.approx(3.0, rel=0.01)  # three modes in the one-atom cell
 
     report = _report(tmp_path / "report", "atomate2-phonons", phonon_document)
